@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Чат-бот для своего сайта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Unbounded:wght@500;700&amp;display=swap">
+<style>
+:root{--bg:#EDF2F7;--surface:#fff;--ink:#15233A;--muted:#5E6B80;--line:#D9E2EC;--accent:#1E8FC7;--accent-soft:#DCEBF7;--amber-soft:#FCEFD6;--add:#DDF3E6;--code-bg:#F6F8FB;--font-body:"Golos Text",system-ui,sans-serif;--font-display:"Unbounded","Golos Text",sans-serif;--font-mono:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--font-body)}
+.wrap{max-width:900px;margin:0 auto;padding:36px 16px 56px}
+.eyebrow{font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,5vw,38px);line-height:1.15;margin:0 0 10px}
+.lead{color:var(--muted);max-width:65ch;margin:0}
+.legend{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:20px 0;font-size:15px}
+.legend p{margin:0 0 8px}
+.legend p:last-child{margin:0}
+code,kbd{font-family:var(--font-mono);font-size:.9em;background:var(--code-bg);border:1px solid var(--line);border-radius:5px;padding:0 .3em;overflow-wrap:anywhere}
+.task{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+.task-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.task-num{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--font-display);background:var(--accent-soft);color:var(--accent)}
+.task-head h2{font-size:19px;line-height:1.3;margin:6px 0 0;flex:1;min-width:200px}
+.done{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.done input{width:18px;height:18px;accent-color:#2E9A63}
+.theory{background:#F3F0FF;border-left:4px solid #6C4CF5;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0}
+.theory-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6C4CF5;margin-bottom:6px}
+.theory p,.theory ul{margin:0 0 6px}
+.theory ul{padding-left:22px}
+.theory li{margin:2px 0}
+.task p{margin:8px 0;max-width:70ch}
+.task ol,.task ul{margin:8px 0;padding-left:22px;max-width:70ch}
+.code{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0}
+.code-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:13px var(--font-mono);color:#6C7A91;flex-wrap:wrap}
+.code-bar .file{margin-right:auto}
+.copy-btn{font:600 13px var(--font-body);background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+.copy-btn:hover{background:#EAF1F8}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:15px/1.6 var(--font-mono);tab-size:4}
+.add{background:var(--add);box-shadow:-16px 0 0 var(--add),16px 0 0 var(--add)}
+.callout{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
+.callout.warn{background:var(--amber-soft)}
+.callout.info{background:var(--accent-soft)}
+details.hint{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+details.hint summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+@media(max-width:720px){.task{padding:16px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<p class="eyebrow"></p>
+<h1>Чат-бот для своего сайта</h1>
+<p class="lead">Напишем чат-бота, который встраивается на любую страницу двумя блоками кода. Весь код лежит в одном файле <code>chatbot.js</code>, а внешний вид и поведение бота задаются объектом настроек.</p>
+</header>
+
+<div class="legend">
+<p><b>Что понадобится:</b> API-ключ OpenRouter.</p>
+<p><b>Как работать:</b> в каждом задании вы пишете код сами по описанию, а готовое решение спрятано в блоке «Сверить с решением» — открывайте его после своей попытки. Код может отличаться от решения, если результат при проверке тот же. Сохраняйте файл (Ctrl+S) и обновляйте страницу (F5). Если что-то не работает, загляните в раздел «Если что-то пошло не так» в конце.</p>
+</div>
+<article class="task" id="t1">
+<div class="task-head"><div class="task-num">1</div><h2>Страница сайта и подключение бота</h2></div>
+<p>Для проверки нужна любая страница сайта: возьмите свою или создайте <code>site.html</code> по примеру. Файл <code>chatbot.js</code> положите в ту же папку.</p>
+<div class="code"><div class="code-bar"><span class="file">site.html</span><button class="copy-btn">Скопировать</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ru"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Кофейня «Зерно»&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Кофейня «Зерно»&lt;/h1&gt;
+  &lt;p&gt;Свежая обжарка, завтраки и десерты. Работаем ежедневно с 8:00 до 20:00.&lt;/p&gt;
+
+  &lt;script&gt;
+    window.ChatBotConfig = {
+      apiKey: "sk-or-v1-your-key-here"
+    };
+  &lt;/script&gt;
+  &lt;script src="chatbot.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<p>Подключение состоит из двух частей: объект <code>window.ChatBotConfig</code> с настройками и строка <code>&lt;script src="chatbot.js"&gt;</code>. Настройки должны идти раньше, чем <code>chatbot.js</code>, иначе бот их не увидит. Скрипт ставят в конец <code>&lt;body&gt;</code>, чтобы страница к этому моменту уже была загружена. Вместо заглушки впишите свой ключ, кавычки оставьте. Строка <code>meta viewport</code> в <code>&lt;head&gt;</code> нужна, чтобы страница правильно отображалась на телефоне: она понадобится в задании 10.</p>
+</article>
+<article class="task" id="t2">
+<div class="task-head"><div class="task-num">2</div><h2>Настройки по умолчанию</h2></div>
+<div class="theory"><div class="theory-label">Теория</div>
+<p>Все параметры бота собраны в объект <code>defaults</code> — значения по умолчанию. Настройки пользователя лежат в <code>window.ChatBotConfig</code>. Метод <code>Object.assign(цель, источник1, источник2)</code> копирует свойства источников в цель по порядку, и более поздний источник перезаписывает более ранний. Пример: <code>Object.assign({}, {a: 1, b: 2}, {b: 5})</code> вернёт <code>{a: 1, b: 5}</code>. Первым аргументом передают пустой объект <code>{}</code>, чтобы получить новый объект и не изменить <code>defaults</code>.</p>
+<p>Весь код бота обёрнут в функцию <code>(function () { ... })();</code>. Она запускается сразу и прячет переменные внутри себя, чтобы они не конфликтовали с кодом сайта, на который бот вставлен.</p>
+</div>
+<p>Вставьте в <code>chatbot.js</code> заготовку. Следующие части добавляйте внутрь функции, перед последней строкой <code>})();</code>.</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка</span><button class="copy-btn">Скопировать</button></div><pre><code>(function () {
+  const defaults = {
+    apiKey: "",
+    model: "openrouter/free",
+    systemPrompt: "Ты — помощник сайта. Отвечай коротко и по-русски.",
+    temperature: 0.7,
+    maxTokens: 500,
+    historyLimit: 10,
+    title: "Помощник",
+    welcome: "Здравствуйте! Чем могу помочь?",
+    placeholder: "Введите вопрос...",
+    sendText: "Отправить",
+    errorText: "Не удалось получить ответ. Попробуйте ещё раз.",
+    themeColor: "#2563eb",
+    position: "right",
+    offset: 20,
+    width: 340,
+    height: 460
+  };
+
+  // Объедините defaults и window.ChatBotConfig в один объект config
+
+  if (!config.apiKey) {
+    console.warn("Чат-бот: не указан apiKey");
+  }
+
+  // сюда добавляйте следующие части кода
+})();</code></pre></div>
+<p><b>Ваша задача:</b> вместо комментария создайте константу <code>config</code>, которая объединяет <code>defaults</code> и <code>window.ChatBotConfig</code>. Пользовательские значения должны быть главнее значений по умолчанию.</p>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js</span><button class="copy-btn">Скопировать</button></div><pre><code>  const config = Object.assign({}, defaults, window.ChatBotConfig);</code></pre></div>
+</details>
+<p>Чтобы увидеть результат, добавьте перед <code>})();</code> временную строку <code>console.log(config);</code></p>
+<div class="callout info"><b>Проверка:</b> откройте страницу, нажмите F12 и перейдите на вкладку Console. Там должен быть объект <code>config</code>: <code>apiKey</code> ваш, остальные значения по умолчанию. Добавьте в <code>window.ChatBotConfig</code> в <code>site.html</code> параметр <code>title: "Кофейня"</code> (после ключа поставьте запятую), обновите страницу: в объекте <code>title</code> изменился. Строку с <code>console.log</code> после проверки удалите.</div>
+</article>
+<article class="task" id="t3">
+<div class="task-head"><div class="task-num">3</div><h2>Разметка: кнопка и окно чата</h2></div>
+<div class="theory"><div class="theory-label">Теория</div>
+<p>Бот не лежит в HTML страницы: он создаёт свою разметку из JavaScript и добавляет её в конец <code>&lt;body&gt;</code>. Так его можно вставить на любой сайт, не меняя саму страницу. Классы бота начинаются с <code>cb-</code> (от chatbot), чтобы не совпасть с классами сайта. В этом и следующих заданиях встретятся такие методы:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Что нужно сделать</th><th>Как записывается</th><th>Что происходит</th></tr></thead>
+<tbody>
+<tr><td>Создать элемент</td><td><code>document.createElement("div")</code></td><td>Создаётся пустой тег. На странице его пока нет</td></tr>
+<tr><td>Положить на страницу</td><td><code>родитель.appendChild(элемент)</code></td><td>Элемент добавляется в конец родителя и становится виден</td></tr>
+<tr><td>Найти элемент внутри другого</td><td><code>root.querySelector(".cb-input")</code></td><td>Находит первый элемент с таким классом. Перед именем класса ставится точка</td></tr>
+<tr><td>Включить или выключить класс</td><td><code>элемент.classList.toggle("open")</code></td><td>Добавляет класс, если его нет, и убирает, если он есть</td></tr>
+<tr><td>Записать текст</td><td><code>элемент.textContent = "..."</code></td><td>Вставляет текст как есть: HTML-теги внутри не выполняются</td></tr>
+</tbody>
+</table></div>
+<p>HTML в JavaScript удобно записывать в обратных кавычках <code>`</code>: внутри них можно переносить строки.</p>
+</div>
+<p>Добавьте перед <code>})();</code>:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка разметки</span><button class="copy-btn">Скопировать</button></div><pre><code>  const root = document.createElement("div");
+  root.innerHTML = `
+    &lt;!-- кнопка открытия чата --&gt;
+    &lt;!-- окно чата: заголовок, область сообщений, форма --&gt;
+  `;
+  document.body.appendChild(root);</code></pre></div>
+<p><b>Ваша задача:</b> замените комментарии HTML-разметкой по таблице.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Элемент</th><th>Тег</th><th>Класс</th><th>Что внутри</th></tr></thead>
+<tbody>
+<tr><td>Кнопка открытия чата</td><td><code>button</code></td><td><code>cb-button</code></td><td>значок 💬, атрибут <code>aria-label="Открыть чат"</code></td></tr>
+<tr><td>Окно чата</td><td><code>div</code></td><td><code>cb-window</code></td><td>заголовок, область сообщений, форма</td></tr>
+<tr><td>Заголовок</td><td><code>div</code></td><td><code>cb-header</code></td><td>пусто, текст придёт из настроек</td></tr>
+<tr><td>Область сообщений</td><td><code>div</code></td><td><code>cb-messages</code></td><td>пусто</td></tr>
+<tr><td>Форма</td><td><code>form</code></td><td><code>cb-form</code></td><td>поле ввода и кнопка отправки</td></tr>
+<tr><td>Поле ввода</td><td><code>input type="text"</code></td><td><code>cb-input</code></td><td>—</td></tr>
+<tr><td>Кнопка отправки</td><td><code>button type="submit"</code></td><td><code>cb-send</code></td><td>пусто, текст придёт из настроек</td></tr>
+</tbody>
+</table></div>
+<p>Поле и кнопку отправки кладут внутрь формы: тогда Enter в поле ввода отправит сообщение без отдельного обработчика.</p>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · разметка</span><button class="copy-btn">Скопировать</button></div><pre><code>  const root = document.createElement("div");
+  root.innerHTML = `
+    &lt;button class="cb-button" aria-label="Открыть чат"&gt;💬&lt;/button&gt;
+    &lt;div class="cb-window"&gt;
+      &lt;div class="cb-header"&gt;&lt;/div&gt;
+      &lt;div class="cb-messages"&gt;&lt;/div&gt;
+      &lt;form class="cb-form"&gt;
+        &lt;input class="cb-input" type="text"&gt;
+        &lt;button class="cb-send" type="submit"&gt;&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  `;
+  document.body.appendChild(root);</code></pre></div>
+</details><div class="callout info"><b>Проверка:</b> в конце страницы появились кнопка с облачком, пустая область, поле ввода и пустая кнопка. Оформления пока нет, это нормально.</div>
+</article>
+<article class="task" id="t4">
+<div class="task-head"><div class="task-num">4</div><h2>Ссылки на элементы и тексты из настроек</h2></div>
+<p>Чтобы менять созданные элементы, нужно сохранить ссылки на них. Добавьте перед <code>})();</code>:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка</span><button class="copy-btn">Скопировать</button></div><pre><code>  const button = root.querySelector(".cb-button");
+  // по аналогии: windowEl, header, messagesEl, form, input, sendBtn
+
+  // запишите в header заголовок, в input — подсказку, в sendBtn — текст кнопки (всё из config)</code></pre></div>
+<p><b>Ваша задача:</b> по примеру с <code>button</code> создайте остальные константы с точно такими именами: ими пользуется весь дальнейший код. Затем запишите в элементы тексты из настроек: у заголовка и кнопки — через <code>textContent</code>, у поля ввода — через свойство <code>placeholder</code>.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Константа</th><th>Селектор</th></tr></thead>
+<tbody>
+<tr><td><code>windowEl</code></td><td><code>.cb-window</code></td></tr>
+<tr><td><code>header</code></td><td><code>.cb-header</code></td></tr>
+<tr><td><code>messagesEl</code></td><td><code>.cb-messages</code></td></tr>
+<tr><td><code>form</code></td><td><code>.cb-form</code></td></tr>
+<tr><td><code>input</code></td><td><code>.cb-input</code></td></tr>
+<tr><td><code>sendBtn</code></td><td><code>.cb-send</code></td></tr>
+</tbody>
+</table></div>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · ссылки и тексты</span><button class="copy-btn">Скопировать</button></div><pre><code>  const button = root.querySelector(".cb-button");
+  const windowEl = root.querySelector(".cb-window");
+  const header = root.querySelector(".cb-header");
+  const messagesEl = root.querySelector(".cb-messages");
+  const form = root.querySelector(".cb-form");
+  const input = root.querySelector(".cb-input");
+  const sendBtn = root.querySelector(".cb-send");
+
+  header.textContent = config.title;
+  input.placeholder = config.placeholder;
+  sendBtn.textContent = config.sendText;</code></pre></div>
+</details><div class="callout info"><b>Проверка:</b> над полем ввода появился заголовок «Помощник», в поле — серая подсказка «Введите вопрос...», на кнопке — «Отправить». Добавьте в <code>window.ChatBotConfig</code> параметр <code>sendText: "Спросить"</code>, обновите страницу: надпись на кнопке сменилась.</div>
+</article>
+<article class="task" id="t5">
+<div class="task-head"><div class="task-num">5</div><h2>Оформление: кнопка и окно</h2></div>
+<div class="theory"><div class="theory-label">Теория</div>
+<p>Стили бот создаёт сам: делает тег <code>&lt;style&gt;</code> и добавляет его в <code>&lt;head&gt;</code>, поэтому отдельный CSS-файл подключать не нужно. Стили записаны в обратных кавычках, а значения из настроек подставляются в них через <code>${config.имя}</code>. Например, <code>background: ${config.themeColor};</code> возьмёт цвет из настроек. Подставлять можно и имя свойства: <code>${config.position}: 20px</code> превратится в <code>right: 20px</code> или <code>left: 20px</code>.</p>
+</div>
+<p>Добавьте перед <code>})();</code>:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка стилей</span><button class="copy-btn">Скопировать</button></div><pre><code>  const style = document.createElement("style");
+  style.textContent = `
+    .cb-button { /* ваши правила */ }
+    .cb-window { /* ваши правила */ }
+    .cb-window.open { /* ваши правила */ }
+  `;
+  document.head.appendChild(style);</code></pre></div>
+<p><b>Ваша задача:</b> напишите три правила по описанию.</p>
+<ul>
+<li><b>Кнопка <code>.cb-button</code>:</b> закреплена на экране (<code>position: fixed</code>); снизу и со стороны <code>config.position</code> на расстоянии <code>config.offset</code>; круглая 56×56 px; без рамки; фон из <code>config.themeColor</code>; белый цвет текста, размер шрифта 24px; курсор-«рука»; <code>z-index: 9999</code>, чтобы быть поверх страницы.</li>
+<li><b>Окно <code>.cb-window</code>:</b> тоже закреплено; стоит над кнопкой (отступ снизу <code>config.offset + 68</code>) и с той же стороны; размеры из <code>config.width</code> и <code>config.height</code>; не шире экрана (<code>max-width: calc(100vw - ...)</code> с учётом отступов с обеих сторон); скрыто (<code>display: none</code>); внутри элементы идут столбиком (<code>flex-direction: column</code>); белый фон, скруглённые углы, тень, <code>overflow: hidden</code>, <code>z-index: 9999</code>.</li>
+<li><b><code>.cb-window.open</code>:</b> показывает окно (<code>display: flex</code>).</li>
+</ul>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · стили кнопки и окна</span><button class="copy-btn">Скопировать</button></div><pre><code>  const style = document.createElement("style");
+  style.textContent = `
+    .cb-button { position: fixed; bottom: ${config.offset}px; ${config.position}: ${config.offset}px; width: 56px; height: 56px; border: none; border-radius: 50%; background: ${config.themeColor}; color: #fff; font-size: 24px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 9999; }
+    .cb-window { position: fixed; bottom: ${config.offset + 68}px; ${config.position}: ${config.offset}px; width: ${config.width}px; height: ${config.height}px; max-width: calc(100vw - ${config.offset * 2}px); max-height: calc(100vh - ${config.offset + 90}px); display: none; flex-direction: column; background: #fff; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.25); overflow: hidden; font-family: Arial, sans-serif; z-index: 9999; }
+    .cb-window.open { display: flex; }
+  `;
+  document.head.appendChild(style);</code></pre></div>
+</details>
+<p>Оформление содержимого окна (заголовок, сообщения, форма) готовое: добавьте этот блок в строку стилей после ваших трёх правил, перед закрывающей обратной кавычкой.</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · оформление содержимого</span><button class="copy-btn">Скопировать</button></div><pre><code>    .cb-header { background: ${config.themeColor}; color: #fff; padding: 14px 16px; font-weight: bold; }
+    .cb-messages { flex: 1; overflow-y: auto; padding: 12px; background: #f5f7fa; }
+    .cb-msg { max-width: 80%; margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; }
+    .cb-msg.bot { background: #fff; color: #222; border: 1px solid #e0e4ea; }
+    .cb-msg.user { background: ${config.themeColor}; color: #fff; margin-left: auto; }
+    .cb-msg.error { background: #fdecea; color: #b3261e; }
+    .cb-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #e0e4ea; background: #fff; }
+    .cb-input { flex: 1; padding: 8px 10px; border: 1px solid #ccd; border-radius: 8px; font-size: 14px; }
+    .cb-send { padding: 8px 14px; border: none; border-radius: 8px; background: ${config.themeColor}; color: #fff; cursor: pointer; }
+    .cb-send:disabled { opacity: .5; cursor: default; }</code></pre></div><div class="callout info"><b>Проверка:</b> в правом нижнем углу круглая синяя кнопка, остального на странице не видно. Добавьте <code>position: "left"</code>, <code>themeColor: "#b45309"</code> и <code>offset: 40</code>, обновите страницу: кнопка переехала влево, стала коричневой и отодвинулась от краёв.</div>
+</article>
+<article class="task" id="t6">
+<div class="task-head"><div class="task-num">6</div><h2>Открытие окна и сообщения</h2></div>
+<p>Добавьте перед <code>})();</code>:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка</span><button class="copy-btn">Скопировать</button></div><pre><code>  // 1. По клику на кнопку переключайте у окна класс "open".
+  //    Когда окно открылось, переводите фокус на поле ввода
+
+  // 2. Функция addMessage(text, type): создаёт div с классами "cb-msg" и type,
+  //    записывает в него text, добавляет в messagesEl,
+  //    прокручивает область сообщений вниз и возвращает созданный элемент
+
+  // 3. Покажите приветствие из настроек как сообщение бота</code></pre></div>
+<p><b>Ваша задача:</b> напишите три части по комментариям. Подсказки: класс переключает <code>classList.toggle</code>, проверить наличие класса можно через <code>classList.contains("open")</code>, прокрутка вниз — <code>messagesEl.scrollTop = messagesEl.scrollHeight</code>. Тип <code>"bot"</code> или <code>"user"</code> в стилях определяет цвет и сторону «пузыря».</p>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · открытие и сообщения</span><button class="copy-btn">Скопировать</button></div><pre><code>  button.addEventListener("click", () =&gt; {
+    windowEl.classList.toggle("open");
+    if (windowEl.classList.contains("open")) input.focus();
+  });
+
+  function addMessage(text, type) {
+    const el = document.createElement("div");
+    el.className = "cb-msg " + type;
+    el.textContent = text;
+    messagesEl.appendChild(el);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return el;
+  }
+
+  addMessage(config.welcome, "bot");</code></pre></div>
+</details><div class="callout info"><b>Проверка:</b> нажмите на кнопку: открывается окно с приветствием бота. Повторное нажатие закрывает окно. Изменив <code>welcome</code> в настройках, вы изменяете приветствие.</div>
+</article>
+<article class="task" id="t7">
+<div class="task-head"><div class="task-num">7</div><h2>Запрос к модели и память диалога</h2></div>
+<div class="theory"><div class="theory-label">Теория</div>
+<p>Модель не помнит предыдущие вопросы: каждый запрос для неё новый. Чтобы бот поддерживал разговор, мы сами храним переписку в массиве <code>history</code> и отправляем её с каждым запросом. Перед историей всегда стоит сообщение с ролью <code>system</code> — это <code>systemPrompt</code>, правила для бота. Если отправлять всю переписку, запросы растут и быстрее упираются в лимит, поэтому <code>historyLimit</code> оставляет только последние сообщения.</p>
+<p>Две записи, которых не было в прошлых работах. <code>slice(-2)</code> берёт последние элементы массива: у <code>[1, 2, 3, 4]</code> результат будет <code>[3, 4]</code>. Три точки <code>...</code> «разворачивают» массив в список: <code>[0, ...[1, 2]]</code> даёт <code>[0, 1, 2]</code>. С их помощью системное сообщение и последние сообщения истории объединяются в один массив <code>messages</code>.</p>
+</div>
+<p>Добавьте перед <code>})();</code>:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка</span><button class="copy-btn">Скопировать</button></div><pre><code>  const history = [];
+
+  async function askModel(question) {
+    // 1. Добавьте вопрос в history (role: "user")
+    // 2. Возьмите последние config.historyLimit сообщений
+    // 3. Отправьте POST на https://openrouter.ai/api/v1/chat/completions
+    //    заголовки: Authorization с ключом и Content-Type
+    //    тело: model, messages (системное сообщение и последние сообщения),
+    //    temperature, max_tokens — всё из config
+    // 4. Если response.ok равно false, выбросите ошибку с кодом и текстом ответа
+    // 5. Достаньте текст ответа: data.choices[0].message.content.
+    //    Если он пустой, выбросите ошибку
+    // 6. Добавьте ответ в history (role: "assistant") и верните его
+  }</code></pre></div>
+<p><b>Ваша задача:</b> напишите тело функции <code>askModel</code> по шести шагам. Запрос к OpenRouter устроен так же, как в работах №2 и №3, только вместо констант <code>API_KEY</code>, <code>MODEL</code> и <code>ROLE</code> используются значения из <code>config</code>.</p>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · запрос к модели</span><button class="copy-btn">Скопировать</button></div><pre><code>  const history = [];
+
+  async function askModel(question) {
+    history.push({ role: "user", content: question });
+    const recent = history.slice(-config.historyLimit);
+
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${config.apiKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages: [{ role: "system", content: config.systemPrompt }, ...recent],
+        temperature: config.temperature,
+        max_tokens: config.maxTokens
+      })
+    });
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Ошибка ${response.status}: ${errorText}`);
+    }
+
+    const data = await response.json();
+    const answer = data.choices[0].message.content;
+    if (!answer) {
+      throw new Error("Модель вернула пустой ответ");
+    }
+    history.push({ role: "assistant", content: answer });
+    return answer;
+  }</code></pre></div>
+</details>
+<p>Функция пока нигде не вызывается. Чтобы проверить её, добавьте перед <code>})();</code> временную строку:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · временно</span><button class="copy-btn">Скопировать</button></div><pre><code>  askModel("Привет").then(console.log);</code></pre></div><div class="callout info"><b>Проверка:</b> в консоли (F12, вкладка Console) через несколько секунд появится ответ модели. Если там ошибка, найдите её в таблице в конце работы. Строку после проверки удалите.</div>
+</article>
+<article class="task" id="t8">
+<div class="task-head"><div class="task-num">8</div><h2>Отправка сообщения</h2></div>
+<p>Последняя часть связывает форму, запрос и окно чата. Добавьте перед <code>})();</code>:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка</span><button class="copy-btn">Скопировать</button></div><pre><code>  form.addEventListener("submit", async (event) =&gt; {
+    // 1. Отмените перезагрузку страницы
+    // 2. Возьмите текст из поля ввода без пробелов по краям; если он пустой, выйдите
+    // 3. Очистите поле и покажите вопрос как сообщение пользователя ("user")
+    // 4. Покажите сообщение бота «Печатает...» и сохраните его элемент в waitEl;
+    //    отключите кнопку отправки
+    // 5. В try: получите ответ через askModel и запишите его в waitEl
+    //    В catch: удалите последний элемент history, выведите ошибку в консоль,
+    //    запишите в waitEl текст config.errorText и добавьте ему класс "error"
+    // 6. Включите кнопку, прокрутите сообщения вниз, верните фокус в поле ввода
+  });</code></pre></div>
+<p><b>Ваша задача:</b> напишите шесть шагов из комментариев. Подсказки:</p>
+<ul>
+<li><code>event.preventDefault()</code> отменяет перезагрузку страницы, которая по умолчанию происходит при отправке формы.</li>
+<li>Пока идёт ответ, на месте сообщения стоит «Печатает...», а кнопка отключена (<code>sendBtn.disabled = true</code>): так нельзя отправить второй вопрос раньше времени.</li>
+<li>Если запрос не удался, вопрос нужно убрать из истории: <code>history.pop()</code>. Иначе при следующей попытке в истории окажутся два вопроса подряд.</li>
+<li>Посетитель видит только <code>errorText</code>, а подробности ошибки выводятся в консоль.</li>
+</ul>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · отправка</span><button class="copy-btn">Скопировать</button></div><pre><code>  form.addEventListener("submit", async (event) =&gt; {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+
+    input.value = "";
+    addMessage(question, "user");
+    const waitEl = addMessage("Печатает...", "bot");
+    sendBtn.disabled = true;
+
+    try {
+      waitEl.textContent = await askModel(question);
+    } catch (err) {
+      history.pop();
+      console.error("Чат-бот:", err);
+      waitEl.textContent = config.errorText;
+      waitEl.classList.add("error");
+    }
+
+    sendBtn.disabled = false;
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    input.focus();
+  });</code></pre></div>
+</details><div class="callout info"><b>Проверка:</b> напишите «Привет» и нажмите Enter: появится ответ модели. Затем напишите «Что я только что написал?». Если бот помнит первое сообщение, память работает. Испортите ключ в настройках и отправьте вопрос: должно появиться сообщение об ошибке, а после возврата ключа бот снова отвечает.</div>
+</article>
+<article class="task" id="t9">
+<div class="task-head"><div class="task-num">9</div><h2>Практика: настройте бота под свой сайт</h2></div>
+<p>Все изменения делайте только в <code>window.ChatBotConfig</code> в <code>site.html</code>, файл <code>chatbot.js</code> не трогайте. Описание всех параметров — в справочнике ниже. После каждого пункта обновляйте страницу.</p>
+<p><b>1. Ограничьте тему бота.</b> Впишите <code>systemPrompt</code> для своего сайта. Пример для кофейни:</p>
+<div class="code"><div class="code-bar"><span class="file">site.html · настройки</span><button class="copy-btn">Скопировать</button></div><pre><code>window.ChatBotConfig = {
+  apiKey: "sk-or-v1-your-key-here",
+  systemPrompt: "Ты — помощник кофейни «Зерно». Отвечай только про меню, часы работы и бронирование. Если вопрос не по теме, вежливо скажи, что можешь помочь только с кофейней.",
+  temperature: 0.3,
+  historyLimit: 8,
+  title: "Кофейня «Зерно»",
+  welcome: "Привет! Подскажу по меню и бронированию.",
+  placeholder: "Спросите про меню",
+  themeColor: "#b45309",
+  position: "left"
+};</code></pre></div><div class="callout info"><b>Проверка:</b> спросите бота о чём-то по теме сайта и затем «Какая столица Франции?». Бот должен вежливо отказаться. Если отвечает, уточните <code>systemPrompt</code>.</div>
+<p><b>2. Поменяйте вид.</b> Измените <code>themeColor</code>, <code>position</code>, <code>offset</code>, <code>width</code> и <code>height</code>. Проверка: кнопка и окно изменились.</p>
+<p><b>3. Проверьте память.</b> Поставьте <code>historyLimit: 2</code>. Напишите «Меня зовут Анна», затем два любых вопроса, затем «Как меня зовут?». Бот не вспомнит имя: в запрос попали только два последних сообщения. Верните <code>historyLimit: 10</code> и повторите: теперь бот помнит.</p>
+<p><b>4. Проверьте длину ответа.</b> Поставьте <code>maxTokens: 30</code> и попросите «Расскажи подробно о кофе». Ответ оборвётся, а иногда вместо него появится <code>errorText</code>: модель не успела ответить. Верните <code>500</code>.</p>
+<p><b>5. Замените тексты.</b> Измените <code>title</code>, <code>welcome</code>, <code>placeholder</code>, <code>sendText</code> и <code>errorText</code>. Чтобы увидеть <code>errorText</code>, испортите ключ и отправьте вопрос: появится ваше сообщение об ошибке. Верните ключ.</p>
+<p><b>6. Вставьте бота на вторую страницу.</b> Скопируйте <code>site.html</code> в <code>page2.html</code>, поменяйте текст страницы. Блок с <code>window.ChatBotConfig</code> и строка <code>&lt;script src="chatbot.js"&gt;</code> остаются теми же. Проверка: бот работает и на второй странице, но разговор там начинается заново: история хранится только в памяти открытой страницы.</p>
+</article>
+<article class="task" id="t10">
+<div class="task-head"><div class="task-num">10</div><h2>Адаптив и размещение на сайте</h2></div>
+<p>На телефоне экран узкий, а поле ввода с мелким шрифтом заставляет iPhone приближать страницу при нажатии. Для маленьких экранов добавьте медиа-запрос в конец строки стилей в <code>chatbot.js</code>, перед закрывающей обратной кавычкой:</p>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · заготовка</span><button class="copy-btn">Скопировать</button></div><pre><code>    @media (max-width: 480px) {
+      /* окно: ширина и высота */
+      /* поле ввода: размер шрифта */
+    }</code></pre></div>
+<p><b>Ваша задача:</b> для экранов до 480 px сделайте окно шириной во весь экран за вычетом отступов с двух сторон (<code>config.offset * 2</code>), высотой 70% высоты экрана (<code>70vh</code>), а размер шрифта в поле ввода — 16px.</p>
+<details class="hint"><summary>Сверить с решением</summary>
+<div class="code"><div class="code-bar"><span class="file">chatbot.js · медиа-запрос</span><button class="copy-btn">Скопировать</button></div><pre><code>    @media (max-width: 480px) {
+      .cb-window { width: calc(100vw - ${config.offset * 2}px); height: 70vh; }
+      .cb-input { font-size: 16px; }
+    }</code></pre></div>
+</details><div class="callout info"><b>Проверка:</b> нажмите F12, включите режим телефона (значок с телефоном и планшетом, Ctrl+Shift+M), выберите iPhone и обновите страницу. Окно занимает почти всю ширину экрана, отступы по бокам одинаковые. Если стили не меняются, проверьте, что в <code>&lt;head&gt;</code> страницы есть <code>meta viewport</code> из задания 1: без неё телефон показывает страницу как уменьшенную версию для компьютера, и медиа-запрос не срабатывает.</div>
+<p><b>Советы по размещению</b></p>
+<ul>
+<li><b>Угол экрана.</b> Правый нижний угол стоит по умолчанию. Если там уже есть другая плавающая кнопка (мессенджер, «наверх», баннер cookie), поставьте бота слева (<code>position: "left"</code>) или увеличьте <code>offset</code>.</li>
+<li><b>Подключение.</b> Файл <code>chatbot.js</code> лежит в одном месте, например в папке <code>js</code>. На каждой странице, где нужен бот, в конце <code>&lt;body&gt;</code> стоят блок настроек и подключение скрипта. Настройки лучше копировать без изменений, чтобы бот выглядел и вёл себя одинаково на всех страницах.</li>
+<li><b>Цвет.</b> На <code>themeColor</code> лежит белый текст, поэтому цвет должен быть достаточно тёмным. На светло-жёлтом или светло-голубом кнопка и сообщения читаются плохо.</li>
+<li><b>Размеры.</b> Не делайте окно слишком большим: на ноутбуке оно не должно закрывать важное содержимое страницы.</li>
+<li><b>Проверка перед публикацией.</b> Откройте страницу на компьютере, в режиме телефона и на настоящем телефоне: нажмите кнопку, отправьте вопрос, повернув телефон, убедитесь, что окно не вылезает за экран.</li>
+</ul>
+</article>
+<section class="task" id="params">
+<div class="task-head"><div class="task-num">?</div><h2>Справочник: параметры бота</h2></div>
+<p>Указывайте только те параметры, которые хотите изменить: остальные возьмутся по умолчанию. Параметров нет в списке, только если они заданы в коде как <code>defaults</code>: другие имена бот игнорирует.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Параметр</th><th>Тип</th><th>По умолчанию</th><th>Что меняет</th><th>Пример</th></tr></thead>
+<tbody>
+<tr><td><code>apiKey</code></td><td>строка</td><td><code>""</code></td><td>Ключ OpenRouter. Без него бот не отвечает</td><td><code>"sk-or-v1-..."</code></td></tr>
+<tr><td><code>model</code></td><td>строка</td><td><code>"openrouter/free"</code></td><td>Модель, которая отвечает. Бесплатный роутер выбирает модель сам</td><td><code>"openai/gpt-oss-120b:free"</code></td></tr>
+<tr><td><code>systemPrompt</code></td><td>строка</td><td><code>«Ты — помощник сайта…»</code></td><td>Роль и правила: о чём бот говорит, каким тоном, чего не делает</td><td><code>"Ты — помощник кофейни. Отвечай только про меню и часы работы."</code></td></tr>
+<tr><td><code>temperature</code></td><td>число 0–1</td><td><code>0.7</code></td><td>0 — ответы предсказуемые и сдержанные, 1 — более разнообразные</td><td><code>0.3</code></td></tr>
+<tr><td><code>maxTokens</code></td><td>число</td><td><code>500</code></td><td>Максимальная длина ответа. Если ответы обрываются на полуслове — увеличьте</td><td><code>800</code></td></tr>
+<tr><td><code>historyLimit</code></td><td>число</td><td><code>10</code></td><td>Сколько последних сообщений диалога отправляется модели. Больше — бот лучше помнит разговор, но запрос длиннее и быстрее расходует лимит</td><td><code>6</code></td></tr>
+<tr><td><code>title</code></td><td>строка</td><td><code>"Помощник"</code></td><td>Заголовок окна чата</td><td><code>"Кофейня «Зерно»"</code></td></tr>
+<tr><td><code>welcome</code></td><td>строка</td><td><code>"Здравствуйте! Чем могу помочь?"</code></td><td>Первое сообщение бота при открытии</td><td><code>"Привет! Подскажу по меню и бронированию."</code></td></tr>
+<tr><td><code>placeholder</code></td><td>строка</td><td><code>"Введите вопрос..."</code></td><td>Подсказка в поле ввода</td><td><code>"Спросите про меню"</code></td></tr>
+<tr><td><code>sendText</code></td><td>строка</td><td><code>"Отправить"</code></td><td>Текст на кнопке отправки</td><td><code>"Спросить"</code></td></tr>
+<tr><td><code>errorText</code></td><td>строка</td><td><code>«Не удалось получить ответ…»</code></td><td>Что видит посетитель, если запрос не удался</td><td><code>"Бот отдыхает. Позвоните нам: +375 …"</code></td></tr>
+<tr><td><code>themeColor</code></td><td>цвет</td><td><code>"#2563eb"</code></td><td>Цвет кнопки, шапки и сообщений посетителя</td><td><code>"#b45309"</code></td></tr>
+<tr><td><code>position</code></td><td>"right" или "left"</td><td><code>"right"</code></td><td>С какой стороны экрана стоит кнопка и окно</td><td><code>"left"</code></td></tr>
+<tr><td><code>offset</code></td><td>число, px</td><td><code>20</code></td><td>Отступ кнопки от нижнего и бокового края экрана. Окно сдвигается вместе с кнопкой</td><td><code>30</code></td></tr>
+<tr><td><code>width</code></td><td>число, px</td><td><code>340</code></td><td>Ширина окна чата на большом экране</td><td><code>380</code></td></tr>
+<tr><td><code>height</code></td><td>число, px</td><td><code>460</code></td><td>Высота окна чата на большом экране</td><td><code>520</code></td></tr>
+</tbody>
+</table></div>
+<p>Как писать <code>systemPrompt</code>. Определите три вещи: <b>кто</b> бот («помощник кофейни»), <b>о чём</b> он отвечает и что делает с остальным («если вопрос не по теме, вежливо откажи»), <b>как</b> он говорит («коротко, на «вы»»). Чем точнее инструкция, тем реже бот уходит в сторону.</p>
+<div class="callout warn">Ключ, записанный в код страницы, виден любому посетителю: достаточно открыть исходный код. Для учебной работы это нормально, но на настоящем сайте ключ не выкладывают. Запросы к модели отправляют через свой сервер, который хранит ключ у себя. Бесплатные модели ограничены 20 запросами в минуту и 50 в день на аккаунт, поэтому не показывайте страницу с вашим ключом посторонним.</div>
+</section>
+<section class="task" id="errors">
+<div class="task-head"><div class="task-num">!</div><h2>Если что-то пошло не так</h2></div>
+<p>Посетитель видит только <code>errorText</code>. Точную причину ищите в консоли: F12, вкладка Console, строка «Чат-бот: Error: …».</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Что видим</th><th>Что сделать</th></tr></thead>
+<tbody>
+<tr><td>Кнопка чата не появилась</td><td>Проверьте, что <code>chatbot.js</code> лежит рядом со страницей, имя написано без ошибки, а в консоли нет красных строк. Скрипт должен стоять в конце <code>&lt;body&gt;</code></td></tr>
+<tr><td>«Чат-бот: не указан apiKey»</td><td><code>window.ChatBotConfig</code> написан после строки с <code>chatbot.js</code> или в названии параметра опечатка</td></tr>
+<tr><td>Настройка не применяется</td><td>Проверьте название параметра: регистр важен (<code>maxTokens</code>, а не <code>maxtokens</code>) и после каждого параметра, кроме последнего, нужна запятая</td></tr>
+<tr><td>На телефоне окно вылезает за экран или страница мелкая</td><td>Добавьте в <code>&lt;head&gt;</code> строку <code>meta viewport</code> (задание 1) и медиа-запрос из задания 10</td></tr>
+<tr><td>Ошибка 401</td><td>Ключ неверный: скопирован не полностью или с пробелами</td></tr>
+<tr><td>Ошибка 404</td><td>Модель убрали из бесплатных или в <code>openrouter.ai/settings/privacy</code> не разрешены бесплатные модели. Верните <code>model: "openrouter/free"</code> и проверьте настройку</td></tr>
+<tr><td>Ошибка 429</td><td>Исчерпан лимит бесплатных моделей: подождите минуту, а если закончился дневной лимит, до следующих суток</td></tr>
+<tr><td>Cannot convert argument to a ByteString</td><td>В <code>apiKey</code> остались русские буквы или лишние символы. Вставьте ключ целиком, как он выдан</td></tr>
+<tr><td>Ответ обрывается на полуслове</td><td>Увеличьте <code>maxTokens</code></td></tr>
+<tr><td>Бот забывает, о чём говорили</td><td>Увеличьте <code>historyLimit</code></td></tr>
+<tr><td>Бот отвечает не по теме</td><td>Уточните <code>systemPrompt</code>: о чём бот отвечает и что делает с остальными вопросами</td></tr>
+</tbody>
+</table></div>
+</section>
+</main>
+
+<script>
+document.querySelectorAll(".copy-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var pre = btn.closest(".code").querySelector("pre");
+    navigator.clipboard.writeText(pre.innerText).then(function () {
+      var old = btn.textContent;
+      btn.textContent = "Скопировано";
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    });
+  });
+});
+</script>
+</body>
+</html>
